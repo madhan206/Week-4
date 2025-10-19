@@ -1,0 +1,62 @@
+# Filename: app.py
+# -------------------------------------
+# Streamlit App for AI Image Generation
+# Week 4 Assignment: Model Deployment
+# -------------------------------------
+
+import streamlit as st
+import requests
+from io import BytesIO
+from PIL import Image
+
+# -----------------------------
+# PAGE CONFIGURATION
+# -----------------------------
+st.set_page_config(page_title="AI Image Generator", page_icon="🧠", layout="centered")
+
+st.title("🧠 AI Image Generator")
+st.write("Generate images from text prompts using a Hugging Face text-to-image model.")
+
+# -----------------------------
+# HUGGING FACE API SETTINGS
+# -----------------------------
+API_URL = "https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-2"
+# 🔑 Replace with your own Hugging Face API key from https://huggingface.co/settings/tokens
+API_KEY = "YOUR_HUGGINGFACE_API_KEY"
+
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+# -----------------------------
+# FUNCTION TO GENERATE IMAGE
+# -----------------------------
+def generate_image(prompt):
+    payload = {"inputs": prompt}
+    response = requests.post(API_URL, headers=headers, json=payload)
+    if response.status_code == 200:
+        image = Image.open(BytesIO(response.content))
+        return image
+    else:
+        st.error("Failed to generate image. Please check your API key or model name.")
+        return None
+
+# -----------------------------
+# USER INPUT (UI SECTION)
+# -----------------------------
+prompt = st.text_input("Enter your image prompt:", placeholder="e.g., A futuristic city at sunset")
+
+if st.button("Generate Image"):
+    if prompt.strip() == "":
+        st.warning("Please enter a text prompt!")
+    else:
+        with st.spinner("Generating image... please wait ⏳"):
+            image = generate_image(prompt)
+            if image:
+                st.image(image, caption=f"Generated from prompt: '{prompt}'", use_container_width=True)
+                st.success("✅ Image generated successfully!")
+
+# -----------------------------
+# FOOTER
+# -----------------------------
+st.markdown("---")
+st.markdown("**Assignment:** AI Image Generation and Deployment (Week 4)")
+st.markdown("**Developed by:** Your Name | **Deployed on:** Streamlit Cloud")
